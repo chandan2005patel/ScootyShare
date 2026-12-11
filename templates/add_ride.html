@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>🛵 Record New Ride</h1>
+
+    <p>Enter details of the friend taking the scooty.</p>
+
+    <form method="POST" action="/add-ride">
+
+        <label>Friend Name *</label>
+
+        <input
+            type="text"
+            name="friend_name"
+            placeholder="Enter friend's name"
+            maxlength="50"
+            required
+        >
+
+        <label>Ride Date *</label>
+
+        <input
+            type="date"
+            name="ride_date"
+            id="ride_date"
+            required
+        >
+
+        <label>Ride Time *</label>
+
+        <input
+            type="time"
+            name="ride_time"
+            id="ride_time"
+            required
+        >
+
+        <label>Note (Optional)</label>
+
+        <textarea
+            name="note"
+            placeholder="Where is the friend going?"
+            rows="3"
+        ></textarea>
+
+        <button type="submit" class="btn full">
+            Save Ride
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

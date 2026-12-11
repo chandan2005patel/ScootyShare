@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- Dashboard Header -->
+<div class="page-heading">
+    <div>
+        <h1>Welcome to ScootyShare 🛵</h1>
+        <p>Track your friends' scooty usage.</p>
+    </div>
+
+    <a href="{{ url_for('add_ride') }}" class="btn">+ Add Ride</a>
+</div>
+
+
+<!-- Ride Statistics -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <p>Total Rides</p>
+        <h2>{{ total_rides }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Total Friends</p>
+        <h2>{{ friends|length }}</h2>
+    </div>
+
+</div>
+
+
+<!-- Monthly Ride Analytics -->
+<section class="section">
+
+    <h2>Monthly Ride Analytics 📊</h2>
+
+    <div class="monthly-stat-card">
+        <p>Rides This Month</p>
+        <h2>{{ this_month_rides|default(0) }}</h2>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="monthlyChart"></canvas>
+    </div>
+
+</section>
+
+
+<!-- Repair & Maintenance Overview -->
+<section class="section">
+
+    <div class="page-heading">
+        <div>
+            <h2>Repair & Maintenance 🔧</h2>
+            <p>Track your scooty maintenance and expenses.</p>
+        </div>
+
+        <a href="{{ url_for('add_repair') }}" class="btn">
+            + Add Repair
+        </a>
+    </div>
+
+
+    <!-- Repair Statistics -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Repairs</p>
+            <h2>{{ total_repairs|default(0) }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Repair Expenses</p>
+            <h2>₹{{ "%.2f"|format(total_repair_cost|default(0)) }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Last Repair Date</p>
+            <h2>{{ last_repair_date|default("No repairs yet") }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- Recent Repairs -->
+    <h3 style="margin-top: 25px;">Recent Repairs</h3>
+
+    {% if recent_repairs %}
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Repair Date</th>
+                    <th>Repair Details</th>
+                    <th>Cost</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for repair in recent_repairs %}
+                <tr>
+                    <td>{{ repair.repair_date }}</td>
+                    <td>{{ repair.repair_details }}</td>
+                    <td>₹{{ "%.2f"|format(repair.repair_cost) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="empty">No repair records available yet.</p>
+
+    {% endif %}
+
+    <a href="{{ url_for('repair_history') }}" class="btn">
+        View All Repairs
+    </a>
+
+</section>
+
+
+<!-- Friend-wise Usage -->
+<section class="section">
+
+    <h2>Friend-wise Usage</h2>
+
+    {% if friends %}
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Friend Name</th>
+                    <th>Total Rides</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for friend in friends %}
+                <tr>
+                    <td>{{ friend.friend_name }}</td>
+                    <td><strong>{{ friend.total }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="empty">No rides recorded yet.</p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Recent Rides -->
+<section class="section">
+
+    <h2>Recent Rides</h2>
+
+    {% if recent_rides %}
+
+    <div class="table-wrapper">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Friend</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for ride in recent_rides %}
+                <tr>
+                    <td>{{ ride.friend_name }}</td>
+                    <td>{{ ride.ride_date }}</td>
+                    <td>{{ ride.ride_time }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="empty">Your ride records will appear here.</p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- Monthly Chart Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script id="monthlyChartData" type="application/json">
+{
+    "labels": {{ monthly_labels|default([], true)|tojson }},
+    "counts": {{ monthly_counts|default([], true)|tojson }}
+}
+</script>
+
+<script>
+
+const monthlyChartData = JSON.parse(
+    document.getElementById("monthlyChartData").textContent
+);
+
+const labels = monthlyChartData.labels;
+const rideData = monthlyChartData.counts;
+
+const chartElement = document.getElementById("monthlyChart");
+
+if (chartElement && typeof Chart !== "undefined") {
+
+    new Chart(chartElement, {
+
+        type: "bar",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Total Rides",
+                data: rideData,
+                backgroundColor: "#2563eb",
+                borderRadius: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

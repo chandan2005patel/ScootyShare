@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>Edit Repair ✏️</h1>
+        <p>Update your scooty repair information.</p>
+    </div>
+
+    <a href="{{ url_for('repair_history') }}" class="btn">
+        Back to History
+    </a>
+</div>
+
+<section class="section">
+
+    <form method="POST" class="form-container">
+
+        <div class="form-group">
+            <label for="repair_date">Repair Date</label>
+
+            <input
+                type="date"
+                id="repair_date"
+                name="repair_date"
+                value="{{ repair.repair_date }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="repair_details">Repair Details</label>
+
+            <textarea
+                id="repair_details"
+                name="repair_details"
+                rows="4"
+                required
+            >{{ repair.repair_details }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="repair_cost">Repair Cost (₹)</label>
+
+            <input
+                type="number"
+                id="repair_cost"
+                name="repair_cost"
+                min="0"
+                step="0.01"
+                value="{{ repair.repair_cost }}"
+                required
+            >
+        </div>
+
+        <button type="submit" class="btn">
+            Update Repair
+        </button>
+
+        <a href="{{ url_for('repair_history') }}" class="btn">
+            Cancel
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}

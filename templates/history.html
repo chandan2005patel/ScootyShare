@@ -1,0 +1,40 @@
+<div class="section filter-section"></div>
+
+    <h3>Search & Filter Rides</h3>
+
+    <form method="GET" action="{{ url_for('history') }}">
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search friend name..."
+            value="{{ search }}"
+        >
+
+        <label>From Date</label>
+        <input type="date" name="start_date" value="{{ start_date }}">
+
+        <label>To Date</label>
+        <input type="date" name="end_date" value="{{ end_date }}">
+
+        <select name="sort">
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>
+                Newest First
+            </option>
+
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>
+                Oldest First
+            </option>
+        </select>
+
+        <button type="submit" class="btn">Apply Filters</button>
+
+        <a href="{{ url_for('history') }}" class="btn">
+            Reset
+        </a>
+
+    </form>
+
+    <p>Total matching rides: <strong>{{ total }}</strong></p>
+
+</div>
